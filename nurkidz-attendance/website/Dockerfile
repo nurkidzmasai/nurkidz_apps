@@ -1,9 +1,10 @@
 FROM php:8.2-apache
 
-# Enable Apache mod_rewrite and common PHP MySQL extensions
 RUN a2enmod rewrite && docker-php-ext-install mysqli pdo pdo_mysql
 
-# Copy website files and point Apache document root to public/
 COPY . /var/www/html/
+ENV APACHE_DOCUMENT_ROOT=/var/www/html
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
 EXPOSE 80
