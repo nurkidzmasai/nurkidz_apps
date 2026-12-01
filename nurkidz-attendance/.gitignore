@@ -1,0 +1,15 @@
+# Android / Gradle
+*.iml
+.gradle/
+local.properties
+.idea/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Node / Web / Secrets
+node_modules/
+.env
+.env.*
+*.log

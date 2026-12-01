@@ -1,0 +1,126 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nurkidz guide</title><style>body{font:16px/1.6 sans-serif;max-width:820px;margin:30px auto;padding:0 18px;color:#1b2b4b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd6ea;padding:7px;text-align:left}code,pre{background:#eef3fb;border-radius:5px;padding:2px 5px}pre{padding:12px;overflow:auto}</style><h1>Nurkidz Attendance: start here</h1>
+<h2>What is in this folder</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>website/</code></td>
+<td>The website (<code>public/</code> is the only part visitors should open)</td>
+</tr>
+<tr>
+<td><code>database/</code></td>
+<td><code>schema.sql</code> (the tables) and <code>seed.sql</code> (starting data)</td>
+</tr>
+<tr>
+<td><code>android-app/</code></td>
+<td>The Android Studio project</td>
+</tr>
+<tr>
+<td><code>guides/</code></td>
+<td>This guide, the database guide and the app guide</td>
+</tr>
+</tbody></table>
+<h2>Try it on your Windows computer (XAMPP)</h2>
+<ol>
+<li>Install XAMPP with PHP 8.1 or newer (apachefriends.org).</li>
+<li>Copy the whole <code>nurkidz-attendance</code> folder into <code>C:\xampp\htdocs\</code>.</li>
+<li>Open the XAMPP Control Panel and press <strong>Start</strong> beside <strong>Apache</strong>. MySQL is not needed.</li>
+<li>Open <code>http://localhost/nurkidz-attendance/website/public/</code> in your browser.</li>
+<li>Open the file <code>website\data\setup-code.txt</code>, then type that code on the screen.</li>
+<li>Create your admin account. There is no default password.</li>
+</ol>
+<p>If you see a &quot;could not find driver&quot; error, open <code>C:\xampp\php\php.ini</code>, remove the <code>;</code> before
+<code>extension=pdo_sqlite</code> and <code>extension=sqlite3</code>, then restart Apache.</p>
+<p><strong>Without XAMPP</strong> (PHP already installed): open a terminal in <code>nurkidz-attendance</code>, run
+<code>php -S localhost:8000 -t website/public</code>, then open <code>http://localhost:8000</code>. For testing only.</p>
+<h2>First things to do as admin</h2>
+<ol>
+<li><strong>Work schedules:</strong> the hours filled in are samples. Set the real hours for HQ, Nurkidz and Nurkidz 2.</li>
+<li><strong>Locations:</strong> check both map pins. The names &quot;Nurkidz&quot; and &quot;Nurkidz 2&quot; were matched to the two addresses
+in the order you gave them. No separate HQ address was given. For an exact pin, paste latitude,longitude into &quot;Map pin&quot;.</li>
+<li><strong>Leave and holidays:</strong> add the official Johor public holidays. Only four fixed dates are filled in.
+Add holidays before adding leave, because saved leave is not recounted afterwards.</li>
+<li><strong>Leave types:</strong> the default days are only a starting point. Longer service can mean more annual and medical leave.
+Change one person&#39;s allowance in Leave &gt; Leave balances.</li>
+<li><strong>Organization:</strong> fill in the registration number, phone, email and description.</li>
+<li><strong>People:</strong> add each member. Copy the temporary password before saving and give it to that person only.</li>
+</ol>
+<h2>Who can do what</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Admin</th>
+<th>Staff</th>
+<th>User</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock in, break, clock out</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>View dashboard and pages</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Apply for own leave (needs supervisor and HR approval)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Add, edit, delete, approve</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Export CSV and database backup</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Overview and Leave balances tabs (admin and HR can look, only admin can change)</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody></table>
+<p>For privacy, only admin sees other people&#39;s IC number, phone, username, salary, emergency contact and leave reason.
+In Payroll, staff and users see only their own pay. Everyone sees names, hours and leave type.
+New: leave needs two approvals and there is a new Exit permission page. Read <strong>4-NEW-FEATURES.html</strong>. Many settings that used to be in the code are now in Settings &gt; System settings.<br>To stop staff applying for leave, edit <code>ROLES_CAN_APPLY_LEAVE</code> in <code>website/app/config.php</code>.</p>
+<h2>How hours are counted</h2>
+<ul>
+<li>Time comes from the <strong>server</strong>, shown in Malaysia time. Changing the phone&#39;s clock does not change records.</li>
+<li><strong>Worked</strong> is time up to the normal daily hours in the schedule. Breaks are not included.</li>
+<li><strong>Overtime</strong> is time above that. On rest days and holidays, all worked time is overtime.</li>
+<li>Overtime is counted per day from the schedule. A weekly hour limit is not checked, and no minimum or rounding is applied.</li>
+<li>If someone forgets to clock out (open for more than 18 hours), it is marked <strong>!</strong>. Admin opens that box in
+Timesheets, adds the missing record, then approves the week.</li>
+<li>Payroll is a <strong>gross estimate only</strong>. It does not calculate EPF, SOCSO, EIS, PCB or rest day and holiday pay rates.</li>
+</ul>
+<h2>Put it online (needed before staff can use their phones)</h2>
+<ol>
+<li>Get web hosting with PHP 8.1+, <code>pdo_sqlite</code>, <code>mbstring</code> and free SSL (HTTPS). Ask the host to confirm these.</li>
+<li>Upload the <code>website</code> and <code>database</code> folders, side by side, <strong>outside</strong> <code>public_html</code>.</li>
+<li>Point your domain or subdomain <strong>document root</strong> to <code>website/public</code>. This keeps the database private.</li>
+<li>Make <code>website/data</code> writable by PHP.</li>
+<li>Turn on HTTPS and force it. Never use plain http on the internet.</li>
+<li>Create the first admin immediately, using the setup code in <code>website/data/setup-code.txt</code>.</li>
+<li>Test: open <code>https://your-address/data/nurkidz.sqlite</code>. It must <strong>not</strong> download the database.</li>
+</ol>
+<p>On hosting that uses Nginx, the <code>.htaccess</code> files do nothing, so step 3 is essential.
+Free hosts that wipe files on restart will lose your data. Do not use them.</p>
+<h2>Not included yet</h2>
+<p>GPS or selfie checks (people can clock in from anywhere), email or phone notifications, and self-service &quot;forgot password&quot;
+(admin resets it in People &gt; Edit).</p>

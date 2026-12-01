@@ -1,0 +1,16 @@
+PUT YOUR IMAGES IN THIS FOLDER
+==============================
+
+1. Copy your logo file here and name it exactly:
+
+       logo_nurkidz.jpg
+
+   (website/public/images/logo_nurkidz.jpg)
+
+2. Refresh the website (press Ctrl + F5 so the browser loads the new picture).
+
+The logo is used on the login page, the top bar and the menu, and as the browser tab icon.
+It can be any shape (square or wide). It is scaled to fit, nothing is cut off.
+
+Until the file is here, the website shows the old "N" icon so nothing looks broken.
+You can keep other pictures in this folder too.

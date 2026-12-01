@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nurkidz guide</title><style>body{font:16px/1.6 sans-serif;max-width:820px;margin:30px auto;padding:0 18px;color:#1b2b4b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd6ea;padding:7px;text-align:left}code,pre{background:#eef3fb;border-radius:5px;padding:2px 5px}pre{padding:12px;overflow:auto}</style><h1>Phone app guide</h1>
+<p>The app opens your <strong>online</strong> website inside it. Put the website online first.
+Website changes then appear in the app without building a new APK.</p>
+<blockquote>
+<p><strong>iPhone cannot install an APK.</strong> APK files are for Android only. iPhone users use &quot;Add to Home Screen&quot; (below).</p>
+</blockquote>
+<h2>Build the Android app</h2>
+<ol>
+<li>Install the latest <strong>Android Studio</strong>.</li>
+<li>Choose <strong>Open</strong> and select the <code>android-app</code> folder. Wait for Gradle sync (needs internet).
+Accept any request to install Android SDK 36.</li>
+<li>Open <code>app/src/main/res/values/config.xml</code> and change <code>site_url</code> to your address, ending with <code>/</code>.</li>
+<li>Plug in an Android phone with USB debugging on, then press <strong>Run</strong>.</li>
+</ol>
+<p>This project has not been compiled yet. If sync or build shows an error, copy the full message and send it for help.</p>
+<h3>Testing before you go online</h3>
+<p>A debug build allows <code>http://</code>. For XAMPP on the same Wi-Fi, use your computer&#39;s IP, for example
+<code>http://192.168.1.10/nurkidz-attendance/website/public/</code>. <code>localhost</code> on a phone means the phone itself.
+Windows Firewall may need to allow Apache on your private network. Use this on a trusted network only.</p>
+<h2>Make the APK to share</h2>
+<ol>
+<li><strong>Build &gt; Generate Signed App Bundle or APK &gt; APK</strong>.</li>
+<li>Create a new <strong>keystore</strong>. Keep the file and passwords safe. Without them you cannot publish updates to the same app.</li>
+<li>Choose <strong>release</strong> and finish. The file is usually <code>app/release/app-release.apk</code>.</li>
+<li>Share it only with your staff. They open it and allow &quot;Install unknown apps&quot; when Android asks.
+Google&#39;s rules for installing apps from outside Play have been changing, so check the current
+Android developer verification requirement before sharing widely.</li>
+</ol>
+<p>For updates, increase <code>versionCode</code> in <code>app/build.gradle</code> and sign with the same keystore.
+The app needs Android 10 or newer. Older phones can use the website in a browser.</p>
+<h2>Google Play (optional)</h2>
+<p>Needs a developer account and an <strong>.aab</strong> file (App Bundle) instead of an APK. Check Google&#39;s current rules.</p>
+<h2>iPhone and iPad</h2>
+<ol>
+<li>Open your <code>https://</code> address in <strong>Safari</strong>.</li>
+<li>Press <strong>Share</strong>, then <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+</ol>
+<p>The Nurkidz icon appears and opens like an app. Internet is required.
+A real App Store app needs a Mac, an Apple Developer account and a separate iOS project (not included).
+Apple may reject apps that only wrap a website.</p>

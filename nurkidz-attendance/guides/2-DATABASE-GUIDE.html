@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nurkidz guide</title><style>body{font:16px/1.6 sans-serif;max-width:820px;margin:30px auto;padding:0 18px;color:#1b2b4b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd6ea;padding:7px;text-align:left}code,pre{background:#eef3fb;border-radius:5px;padding:2px 5px}pre{padding:12px;overflow:auto}</style><h1>Database guide</h1>
+<h2>1. What the database is</h2>
+<p>All data is saved in <strong>one file</strong>: <code>website/data/nurkidz.sqlite</code> (SQLite, a real SQL database).
+There is no database server to install. The file is <strong>created automatically</strong> the first time the website opens.
+Data stays after you close the browser or restart the computer. It is lost only if the file is deleted or damaged,
+so keep backups.</p>
+<p>Website and phone app use the same online server, so they share this one database.
+A copy running on your own computer has its <strong>own separate</strong> database.</p>
+<h2>2. How logins work</h2>
+<ol>
+<li>Admin opens <strong>Settings &gt; People &gt; Add person</strong>.</li>
+<li>Fills in personal details, work details, then <strong>username, temporary password and role</strong> (admin, staff or user).</li>
+<li>The details are saved in the <code>users</code> table. The password is saved as a scrambled <strong>hash</strong>. Nobody can read it back.</li>
+<li>The person logs in and must choose their own password.</li>
+<li>Each person sees only what their role allows. The server checks this on every request.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reset a password</td>
+<td>People &gt; Edit &gt; type a new temporary password</td>
+</tr>
+<tr>
+<td>Stop someone logging in but keep history</td>
+<td>People &gt; Edit &gt; untick &quot;Account is active&quot;</td>
+</tr>
+<tr>
+<td>Remove a person <strong>and all their records</strong></td>
+<td>People &gt; Delete</td>
+</tr>
+<tr>
+<td>Admin forgot password</td>
+<td>On the server: <code>php website/tools/reset-password.php USERNAME</code> (XAMPP: <code>C:\xampp\php\php.exe ...</code>)</td>
+</tr>
+</tbody></table>
+<h2>3. Tables</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Keeps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>users</code></td>
+<td>Members, login details, role, branch, schedule, salary</td>
+</tr>
+<tr>
+<td><code>time_entries</code></td>
+<td>Every clock in, break start, break end and clock out</td>
+</tr>
+<tr>
+<td><code>leave_requests</code></td>
+<td>Leave requests. Two approvals are saved on each request: <code>sup_status</code> (supervisor) and <code>hr_status</code> (HR). <code>status</code> is approved only when both are approved.</td>
+</tr>
+<tr>
+<td><code>exit_permissions</code></td>
+<td>Exit permission records (supervisor signed, then admin approves). Pictures of the signed forms are saved as files in <code>website/data/exitpass</code>.</td>
+</tr>
+<tr>
+<td><code>leave_types</code>, <code>leave_entitlements</code></td>
+<td>Leave types and personal allowances</td>
+</tr>
+<tr>
+<td><code>approvals</code></td>
+<td>Weekly timesheet approvals</td>
+</tr>
+<tr>
+<td><code>holidays</code></td>
+<td>Holidays</td>
+</tr>
+<tr>
+<td><code>schedules</code>, <code>branches</code></td>
+<td>Work schedules and locations</td>
+</tr>
+<tr>
+<td><code>activities</code>, <code>projects</code></td>
+<td>Choices used at clock in</td>
+</tr>
+<tr>
+<td><code>organization</code></td>
+<td>Company details</td>
+</tr>
+<tr>
+<td><code>login_attempts</code></td>
+<td>Wrong password tries</td>
+</tr>
+</tbody></table>
+<h2>4. Look inside the database</h2>
+<ol>
+<li>Download a backup (see section 5). <strong>Practise on the backup copy, not the live file.</strong></li>
+<li>Install <strong>DB Browser for SQLite</strong> (sqlitebrowser.org).</li>
+<li>Press <strong>Open Database</strong> and choose your backup file.</li>
+<li><strong>Browse Data</strong> shows each table like a spreadsheet.</li>
+<li><strong>Execute SQL</strong> lets you ask questions. Paste a query and press the run button.</li>
+</ol>
+<p>All members:</p>
+<pre><code class="language-sql">SELECT full_name, username, role, active FROM users ORDER BY full_name;
+</code></pre>
+<p>Today&#39;s clock records (on a backup, &quot;today&quot; means the day you run the query):</p>
+<pre><code class="language-sql">SELECT u.full_name, t.type, t.at FROM time_entries t JOIN users u ON u.id = t.user_id
+WHERE date(t.at) = date(&#39;now&#39;, &#39;+8 hours&#39;) ORDER BY t.at;
+</code></pre>
+<p>Approved leave:</p>
+<pre><code class="language-sql">SELECT u.full_name, l.name AS leave_type, r.start_date, r.end_date, r.days
+FROM leave_requests r JOIN users u ON u.id = r.user_id JOIN leave_types l ON l.id = r.leave_type_id
+WHERE r.status = &#39;approved&#39; ORDER BY r.start_date;
+</code></pre>
+<p>Change data through the website, not by editing tables. The website checks rules that direct editing skips.</p>
+<h2>5. Back up (do this every week)</h2>
+<ul>
+<li>Log in as admin, open <strong>Organization</strong>, press <strong>Download backup</strong>.</li>
+<li>Keep copies in two places, for example a computer and a private cloud drive.</li>
+<li>The file holds IC numbers and salaries. Do not send it in group chats.</li>
+</ul>
+<h2>6. Restore a backup</h2>
+<ol>
+<li>Stop the website (XAMPP: stop Apache).</li>
+<li>In <code>website/data/</code>, rename the current <code>nurkidz.sqlite</code> to <code>nurkidz-old.sqlite</code>.
+If a file called <code>nurkidz.sqlite-journal</code> exists, move it out too and keep it with the old file.</li>
+<li>Copy your backup into the folder and rename it to <code>nurkidz.sqlite</code>.</li>
+<li>Start the website and check the data. Anything added after that backup is not in it.</li>
+</ol>
+<h2>7. Move from your computer to online hosting</h2>
+<p>Download a backup, then upload it to the host as <code>website/data/nurkidz.sqlite</code> before anyone uses the online site.</p>
+<h2>8. Updating the website later</h2>
+<p>Replace the code but <strong>never overwrite or delete <code>website/data/</code></strong>. Back up first.
+If a future change adds new tables or columns, the existing database needs an update step too,
+because <code>schema.sql</code> runs only for a new database.</p>
+<h2>9. Size</h2>
+<p>SQLite suits a small organisation like a few dozen members. If you grow much bigger or need several web servers,
+move to MySQL or PostgreSQL. That needs code changes.</p>

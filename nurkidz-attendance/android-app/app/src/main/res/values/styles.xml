@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navy colour behind the phone's status bar -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#14264A</item>
+        <item name="android:colorAccent">#2468D8</item>
+        <item name="android:statusBarColor">#14264A</item>
+        <item name="android:navigationBarColor">#14264A</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <!-- Light theme for pop-up questions -->
+        <item name="android:alertDialogTheme">@android:style/Theme.Material.Light.Dialog.Alert</item>
+    </style>
+</resources>
